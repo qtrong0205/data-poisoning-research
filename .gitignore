@@ -51,3 +51,5 @@ experiments/*/results/
 experiments/*/checkpoints/
 models/checkpoints/
 outputs/
+
+results/
