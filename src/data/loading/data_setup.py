@@ -41,6 +41,7 @@ class ImageDataset(Dataset):
         class_mapping_path: Optional[str] = None,
         in_subset: Optional[int] = None,
         label_overrides: Optional[Mapping[str, int]] = None,
+        exclude_ids: Optional[set[str]] = None,
     ):
         if manifest_path is None:
             if targ_dir is None:
@@ -106,6 +107,12 @@ class ImageDataset(Dataset):
                        if "is_poisoned" in row else {}),
                 })
                 self.samples.append(sample)
+        if exclude_ids:
+            excluded = {str(sample_id) for sample_id in exclude_ids}
+            self.samples = [
+                sample for sample in self.samples
+                if str(sample.get("sample_id")) not in excluded
+            ]
         if not self.samples:
             raise RuntimeError("Manifest or dataset contains no images.")
         self.transform = transform
@@ -141,6 +148,7 @@ class BackdoorDataset(ImageDataset):
         class_mapping_path: Optional[str] = None,
         in_subset: Optional[int] = None,
         label_overrides: Optional[Mapping[str, int]] = None,
+        exclude_ids: Optional[set[str]] = None,
         trigger_config: Mapping,
     ):
         super().__init__(
@@ -153,6 +161,7 @@ class BackdoorDataset(ImageDataset):
             class_mapping_path=class_mapping_path,
             in_subset=in_subset,
             label_overrides=label_overrides,
+            exclude_ids=exclude_ids,
         )
 
         if manifest_path is None:

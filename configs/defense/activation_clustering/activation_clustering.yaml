@@ -1,0 +1,17 @@
+defense:
+  layer: pooled_features        # pooled_features (1280-D) | logits
+  n_components: 10
+  n_clusters: 2
+  size_threshold: 0.35          
+  silhouette_threshold: 0.15   
+  min_class_size: 20
+retrain:
+  enabled: true
+
+# Candidate grid for E-AC2. Compare on a representative subset of Attack runs,
+# select one configuration, then record that fixed choice in `defense` above.
+e_ac2:
+  layers: [pooled_features, logits]
+  n_components: [5, 10, 20]
+  size_thresholds: [0.25, 0.35, 0.45]
+  silhouette_thresholds: [0.10, 0.15, 0.20]
