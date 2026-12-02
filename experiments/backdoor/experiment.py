@@ -1,3 +1,4 @@
+from __future__ import annotations
 
 import argparse
 import copy
@@ -454,6 +455,10 @@ def build_dataloaders(
     experiment: dict,
     variant: dict,
     device: torch.device,
+    exclude_ids: set[str] | None = None,
+    train_manifest_override: str | Path | None = None,
+    dataset_root_override: str | Path | None = None,
+    asr_manifest_output: str | Path | None = None,
 ) -> tuple:
     data_config = backdoor_config["data"]
     attack_config = backdoor_config["attack"]
@@ -463,10 +468,14 @@ def build_dataloaders(
     rate = variant["poisoning_rate"]
 
     train_manifest_path = (
-        resolve_path(data_config["poisoned_manifest_root"])
-        / experiment.get("id", "")
-        / f"rate_{format_rate(rate)}"
-        / "manifest_train.csv"
+        Path(train_manifest_override)
+        if train_manifest_override is not None
+        else (
+            resolve_path(data_config["poisoned_manifest_root"])
+            / experiment.get("id", "")
+            / f"rate_{format_rate(rate)}"
+            / "manifest_train.csv"
+        )
     )
 
     # The experiment ID is assigned by the caller.
@@ -483,8 +492,10 @@ def build_dataloaders(
         data_config["class_mapping"]
     )
 
-    dataset_root = resolve_path(
-        dataset_settings["split_dir"]
+    dataset_root = (
+        Path(dataset_root_override)
+        if dataset_root_override is not None
+        else resolve_path(dataset_settings["split_dir"])
     )
 
     class_to_idx = load_class_mapping(class_mapping_path)
@@ -529,6 +540,7 @@ def build_dataloaders(
         class_mapping_path=str(class_mapping_path),
         transform=train_transform,
         trigger_config=trigger_config,
+        exclude_ids=exclude_ids,
     )
 
     clean_test_dataset = ImageDataset(
@@ -557,7 +569,12 @@ def build_dataloaders(
     results_dir = paths["results"]
     results_dir.mkdir(parents=True, exist_ok=True)
 
-    asr_manifest_path = results_dir / "asr_test_manifest.csv"
+    asr_manifest_path = (
+        Path(asr_manifest_output)
+        if asr_manifest_output is not None
+        else results_dir / "asr_test_manifest.csv"
+    )
+    asr_manifest_path.parent.mkdir(parents=True, exist_ok=True)
     asr_test_df.to_csv(
         asr_manifest_path,
         index=False,
