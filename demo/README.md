@@ -19,6 +19,8 @@ demo/
     common.py
     backdoor.py
     defenses.py
+    label_flipping.py
+    loss_based_filtering.py
   charts.py            # biểu đồ Plotly dùng chung
   dev/
     make_sample_results.py  # sinh dữ liệu GIẢ để xem thử giao diện
@@ -29,6 +31,7 @@ demo/
     4_Experiment_Results.py
     5_Backdoor_Analysis.py
     6_Label_Flipping_Analysis.py
+    7_Loss_Based_Filtering_Defense.py
 ```
 
 Các trang chỉ gọi các hàm dùng chung trong `core/`. Khi bổ sung phân tích Backdoor hoặc defense, ưu tiên thêm plugin trong `analysis/` thay vì viết lại logic trong page.
@@ -83,8 +86,8 @@ python -m streamlit run demo/app.py
 - **Label Flipping**: so sánh output baseline và LF checkpoint trên cùng ảnh.
 - **Experiment Results**: duyệt CSV/JSON kết quả hiện có.
 - **Backdoor Analysis**: tự dò CSV Backdoor (per-run, đã tổng hợp mean/std, per-class, dạng long). Có 5 tab: ASR & Clean Accuracy theo rate (kèm bảng "rate tối thiểu để đạt ASR ≥ ngưỡng"), đánh đổi ASR–CA, trigger size/position (+ heatmap size × rate), phân tán theo seed, dữ liệu & tải CSV. Tự nhận cột theo tên, có thể sửa thủ công trong phần "Ánh xạ cột và thang đo".
-- **Label Flipping Analysis**: phân tích LF, dùng chung bộ biểu đồ Plotly.
-- Chưa có trang Defense Analysis (Loss-based Filtering / Activation Clustering); `analysis/defenses.py` mới chỉ là plugin khai báo.
+- **Label Flipping Analysis**: phân tích kết quả tấn công Label Flipping (`results/label_flipping/`), tự động loại trừ các file `E-LF*` thuộc nhánh phòng thủ để tránh trộn số liệu.
+- **Loss-based Filtering Defense**: giao diện phân tích & demo kết quả pipeline phòng thủ từ `results/defenses/loss-based_filtering` (5 tab: so sánh khôi phục Baseline/Attack/Defense/Oracle, hiệu năng Detection Stage 2.1, phân tích chi tiết 13,028 mẫu `detection_scores.csv` & mô phỏng ngưỡng `score_knn` vs `score_loss`, demo inference đối chiếu 3 checkpoint với `recovered_model.pth`, xuất bảng chuẩn hóa). Kèm nhãn phân biệt rõ quy ước tên `E-LF*` giữa Attack (Label Flipping) và Defense (Loss-based Filtering).
 
 ### Quy ước biểu đồ
 - Trục X số luôn sắp theo giá trị thật; trục có tiêu đề và đơn vị (%).

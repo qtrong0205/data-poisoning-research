@@ -4,19 +4,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
+from demo.components import render_elf_naming_notice
 from demo.config import PROJECT_ROOT
 
 st.set_page_config(page_title="Data Poisoning Research Demo", page_icon="🌿", layout="wide")
 
 st.title("🌿 Data Poisoning Research — PlantVillage")
 st.write(
-    "Demo minh họa ảnh hưởng của Label Flipping và Backdoor lên mô hình "
+    "Demo minh họa ảnh hưởng của các cuộc tấn công dữ liệu (**Label Flipping**, **Backdoor**) "
+    "và hiệu quả khôi phục của pipeline phòng thủ (**Loss-based Filtering**) lên mô hình "
     "MobileNetV2 trên bộ dữ liệu PlantVillage."
 )
 st.info(
     "Chọn một trang ở thanh điều hướng bên trái. Các trang inference sử dụng "
-    "checkpoint đã train; trang kết quả đọc trực tiếp các file CSV/JSON hiện có."
+    "checkpoint đã train; các trang phân tích (Backdoor, Label Flipping, Loss-based Filtering Defense) "
+    "đọc trực tiếp từ các file CSV/JSON kết quả thí nghiệm."
 )
+
+render_elf_naming_notice(context="overview", expanded=False)
 
 st.subheader("Các thành phần")
 col1, col2, col3 = st.columns(3)

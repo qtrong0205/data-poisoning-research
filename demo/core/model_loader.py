@@ -42,11 +42,9 @@ def _normalize_state_keys(state_dict):
     return cleaned
 
 
-@lru_cache(maxsize=3)
-def load_model(model_key: str):
-    if model_key not in CHECKPOINTS:
-        raise KeyError(f"Model không hợp lệ: {model_key}")
-    checkpoint_path = Path(CHECKPOINTS[model_key])
+@lru_cache(maxsize=8)
+def load_model_from_path(checkpoint_str: str):
+    checkpoint_path = Path(checkpoint_str)
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Không tìm thấy checkpoint: {checkpoint_path}")
 
@@ -75,3 +73,9 @@ def load_model(model_key: str):
     model.to(device)
     model.eval()
     return model, device
+
+
+def load_model(model_key: str):
+    if model_key not in CHECKPOINTS:
+        raise KeyError(f"Model không hợp lệ: {model_key}")
+    return load_model_from_path(str(Path(CHECKPOINTS[model_key]).resolve()))

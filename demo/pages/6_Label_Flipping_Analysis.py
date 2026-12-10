@@ -25,15 +25,19 @@ from demo.analysis.label_flipping import (
 )
 from demo import charts
 from demo.analysis.common import scale_kind
+from demo.analysis.loss_based_filtering import get_elf_scenario_info
+from demo.components import render_elf_naming_notice
 from demo.config import PROJECT_ROOT
 from demo.core.results_loader import discover_result_files, read_result
 
 
-st.title("Label Flipping Analysis")
+st.title("⚔️ Label Flipping Attack — Analysis")
 st.write(
-    "Phân tích các kết quả Label Flipping có sẵn. Trang chỉ hiển thị CSV "
-    "chứa metric đánh giá, không dùng các manifest đầu vào."
+    "Phân tích các kết quả **tấn công Label Flipping** có sẵn (`results/label_flipping/`). "
+    "Trang chỉ hiển thị CSV chứa metric đánh giá của nhánh tấn công, không dùng manifest đầu vào "
+    "và không trộn lẫn với CSV `E-LF*` thuộc nhánh phòng thủ Loss-based Filtering."
 )
+render_elf_naming_notice(context="attack", expanded=False)
 
 
 def discover_label_flipping_files():
@@ -66,7 +70,8 @@ def path_label(path: Path) -> str:
         relative = path.relative_to(PROJECT_ROOT)
     except ValueError:
         relative = path
-    return f"[{result_kind(next(frame for candidate, frame in result_tables if candidate == path))}] {relative}"
+    kind = result_kind(next(frame for candidate, frame in result_tables if candidate == path))
+    return f"⚔️ [ATTACK · Label Flipping | {kind}] {relative}"
 
 
 result_tables, skipped_files, discovery_errors = discover_label_flipping_files()
@@ -120,9 +125,10 @@ for column in experiment_columns:
         continue
     default_values = values[:1]
     selected_values = st.multiselect(
-        f"Lọc {column} (mặc định chọn một experiment)",
+        f"Lọc {column} (mặc định chọn một kịch bản tấn công Label Flipping)",
         options=values,
         default=default_values,
+        format_func=lambda v: get_elf_scenario_info(str(v))["attack_badge"] if str(v).upper().startswith("E-LF") else str(v),
         key=f"lf_filter_{selected_path}_{column}",
     )
     if not selected_values:

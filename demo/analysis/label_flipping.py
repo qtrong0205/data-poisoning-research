@@ -35,6 +35,13 @@ def normalize_column_name(column: str) -> str:
 
 
 def is_label_flipping_path(path: Path) -> bool:
+    parts_norm = [part.lower().replace("-", "_") for part in Path(path).parts]
+    if any(
+        token in part
+        for part in parts_norm
+        for token in ("defenses", "defense", "loss_based_filtering", "activation_clustering")
+    ):
+        return False
     normalized = str(path).lower().replace("-", "_")
     return "label_flipping" in normalized or "labelflipping" in normalized or "e_lf" in normalized
 

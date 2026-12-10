@@ -8,17 +8,26 @@ import streamlit as st
 
 from demo import charts
 from demo.analysis.common import scale_kind
+from demo.analysis.loss_based_filtering import classify_pipeline_tag, relative_to_project
+from demo.components import render_elf_naming_notice
 from demo.core.results_loader import discover_result_files, read_result, flatten_json
 
 st.title("Experiment Results")
-st.write("Duyệt các file kết quả CSV/JSON có sẵn trong project.")
+st.write("Duyệt các file kết quả CSV/JSON có sẵn trong project (đã gắn nhãn phân biệt nhánh Attack và Defense).")
 files = discover_result_files()
 if not files:
     st.warning("Chưa tìm thấy file kết quả. Kiểm tra RESULTS_ROOTS trong demo/config.py.")
     st.stop()
-labels = [str(p) for p in files]
+
+tags = [classify_pipeline_tag(p) for p in files]
+labels = [f"{tag['badge']}  {relative_to_project(p)}" for p, tag in zip(files, tags)]
 selected = st.selectbox("Chọn file kết quả", labels)
-path = files[labels.index(selected)]
+selected_idx = labels.index(selected)
+path = files[selected_idx]
+selected_tag = tags[selected_idx]
+
+if selected_tag["is_elf_ambiguous"]:
+    render_elf_naming_notice(context="explorer", expanded=False)
 
 
 def draw_quick_chart(result: pd.DataFrame) -> None:
@@ -98,6 +107,9 @@ try:
         st.json(result)
         flat = pd.DataFrame(flatten_json(result), columns=["Metric / Field", "Value"])
         st.dataframe(flat, width="stretch", hide_index=True)
+    elif isinstance(result, list):
+        st.write(f"Danh sách JSON gồm **{len(result):,}** phần tử (hiển thị tối đa 100 phần tử đầu):")
+        st.dataframe(pd.DataFrame({"Item": result[:100]}), width="stretch", hide_index=True)
     else:
         st.write(result)
 except Exception as exc:

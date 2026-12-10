@@ -42,10 +42,12 @@ TRIGGER_POSITION = "bottom_right"  # bottom_right | top_left | center
 TRIGGER_COLOR = (255, 255, 255)
 
 # Analysis registry: extend by adding a module under demo/analysis and registering it.
+LOSS_BASED_FILTERING_DIR = PROJECT_ROOT / "results" / "defenses" / "loss-based_filtering"
+
 DEFENSE_PIPELINES = {
     "loss_based_filtering": {
         "label": "Loss-based Filtering",
-        "result_dir_candidates": ["loss_based_filtering", "loss_filtering", "LBF"],
+        "result_dir_candidates": ["loss-based_filtering", "loss_based_filtering", "loss_filtering", "LBF"],
     },
     "activation_clustering": {
         "label": "Activation Clustering",
