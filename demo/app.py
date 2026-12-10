@@ -6,8 +6,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st
 from demo.components import render_elf_naming_notice
 from demo.config import PROJECT_ROOT
+from demo.core.cloud_storage import ensure_cloud_data_or_stop
 
 st.set_page_config(page_title="Data Poisoning Research Demo", page_icon="🌿", layout="wide")
+
+cloud_info = ensure_cloud_data_or_stop()
 
 st.title("🌿 Data Poisoning Research — PlantVillage")
 st.write(

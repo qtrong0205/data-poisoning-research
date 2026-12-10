@@ -23,7 +23,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from demo.config import LOSS_BASED_FILTERING_DIR, PROJECT_ROOT, RESULTS_ROOTS
+from demo.config import (
+    LOSS_BASED_FILTERING_DIR,
+    PROJECT_ROOT,
+    RESULTS_DATA_ROOT,
+    RESULTS_R2_PREFIX,
+    RESULTS_ROOTS,
+)
+from demo.core.cloud_storage import is_r2_configured, list_r2_object_keys
 
 
 # --------------------------------------------------------------------------- #
@@ -384,6 +391,22 @@ def discover_lbf_runs(lbf_root: Path | None = None) -> list[LBFRunRecord]:
             except Exception:
                 pass
 
+        r2_ckpt_keys: set[str] = set()
+        if is_r2_configured():
+            try:
+                rel_ckpt_dir = (root / "demo_checkpoint").resolve().relative_to(
+                    Path(RESULTS_DATA_ROOT).resolve()
+                )
+                r2_ckpt_prefix = (
+                    RESULTS_R2_PREFIX.rstrip("/")
+                    + "/"
+                    + rel_ckpt_dir.as_posix().rstrip("/")
+                    + "/"
+                )
+                r2_ckpt_keys = list_r2_object_keys(r2_ckpt_prefix)
+            except ValueError:
+                r2_ckpt_keys = set()
+
         marker_dirs: set[Path] = set()
         for fname in ("defense_results.json", "detection_metrics.json"):
             for fpath in root.rglob(fname):
@@ -413,7 +436,20 @@ def discover_lbf_runs(lbf_root: Path | None = None) -> list[LBFRunRecord]:
                 / "recovered_model.pth"
             )
             if not ckpt_candidate.exists():
-                ckpt_candidate = None
+                ckpt_r2_key = None
+                try:
+                    rel_ckpt = ckpt_candidate.resolve().relative_to(
+                        Path(RESULTS_DATA_ROOT).resolve()
+                    )
+                    ckpt_r2_key = (
+                        RESULTS_R2_PREFIX.rstrip("/")
+                        + "/"
+                        + rel_ckpt.as_posix()
+                    )
+                except ValueError:
+                    ckpt_r2_key = None
+                if not (ckpt_r2_key and ckpt_r2_key in r2_ckpt_keys):
+                    ckpt_candidate = None
 
             def_data: dict[str, Any] = {}
             if def_res_path.exists():

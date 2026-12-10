@@ -4,6 +4,7 @@ from pathlib import Path
 import torch
 
 from demo.config import CHECKPOINTS, DEVICE_PREFERENCE, NUM_CLASSES
+from demo.core.cloud_storage import ensure_checkpoint_path
 from demo.core.project_adapter import load_model_builder
 
 
@@ -45,6 +46,12 @@ def _normalize_state_keys(state_dict):
 @lru_cache(maxsize=8)
 def load_model_from_path(checkpoint_str: str):
     checkpoint_path = Path(checkpoint_str)
+    if not checkpoint_path.exists():
+        try:
+            checkpoint_path = ensure_checkpoint_path(checkpoint_path)
+        except ValueError:
+            # Custom checkpoint path outside RESULTS_DATA_ROOT; fall through to existence check.
+            pass
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Không tìm thấy checkpoint: {checkpoint_path}")
 

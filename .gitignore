@@ -51,5 +51,7 @@ experiments/*/results/
 experiments/*/checkpoints/
 models/checkpoints/
 outputs/
-
 results/
+
+# Streamlit secrets (never commit cloud credentials)
+.streamlit/secrets.toml

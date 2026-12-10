@@ -34,8 +34,11 @@ from demo.components import (
     show_prediction,
 )
 from demo.config import CHECKPOINTS, PROJECT_ROOT
+from demo.core.cloud_storage import ensure_cloud_data_or_stop, is_r2_configured
 from demo.core.inference import predict_image, predict_image_from_path
 from demo.core.labels import load_class_names
+
+ensure_cloud_data_or_stop()
 
 
 st.title("🛡️ Defense — Loss-based Filtering Pipeline")
@@ -860,8 +863,17 @@ with tab_inference:
                 names, _ = load_class_names()
                 try:
                     with st.spinner("Đang nạp checkpoint và chạy inference trên 3 mô hình..."):
-                        pred_base = predict_image(image, "baseline", top_k) if CHECKPOINTS["baseline"].exists() else []
-                        pred_atk = predict_image(image, "label_flipping", top_k) if CHECKPOINTS["label_flipping"].exists() else []
+                        r2_ready = is_r2_configured()
+                        pred_base = (
+                            predict_image(image, "baseline", top_k)
+                            if (CHECKPOINTS["baseline"].exists() or r2_ready)
+                            else []
+                        )
+                        pred_atk = (
+                            predict_image(image, "label_flipping", top_k)
+                            if (CHECKPOINTS["label_flipping"].exists() or r2_ready)
+                            else []
+                        )
                         pred_def = predict_image_from_path(image, ckpt_run.checkpoint_path, top_k)
                     c_base, c_atk, c_def = st.columns(3)
                     with c_base:

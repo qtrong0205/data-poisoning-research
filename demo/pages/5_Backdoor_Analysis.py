@@ -22,7 +22,10 @@ from demo.analysis.backdoor import (
 )
 from demo.analysis.common import natural_sort, scale_kind
 from demo.config import PROJECT_ROOT
+from demo.core.cloud_storage import ensure_cloud_data_or_stop
 from demo.core.results_loader import discover_result_files, read_result
+
+ensure_cloud_data_or_stop()
 
 st.title("Backdoor — Analysis")
 st.write(

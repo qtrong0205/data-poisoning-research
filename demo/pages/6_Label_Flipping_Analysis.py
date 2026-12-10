@@ -28,7 +28,10 @@ from demo.analysis.common import scale_kind
 from demo.analysis.loss_based_filtering import get_elf_scenario_info
 from demo.components import render_elf_naming_notice
 from demo.config import PROJECT_ROOT
+from demo.core.cloud_storage import ensure_cloud_data_or_stop
 from demo.core.results_loader import discover_result_files, read_result
+
+ensure_cloud_data_or_stop()
 
 
 st.title("⚔️ Label Flipping Attack — Analysis")

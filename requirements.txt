@@ -13,3 +13,6 @@ torchinfo
 torchmetrics
 jupyter
 ipykernel
+boto3
+streamlit>=1.50
+plotly>=5.20

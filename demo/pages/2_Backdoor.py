@@ -6,10 +6,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st
 from PIL import Image
 from demo.config import TRIGGER_SIZE, TRIGGER_POSITION
+from demo.core.cloud_storage import ensure_cloud_data_or_stop
 from demo.core.trigger import apply_white_square_trigger
 from demo.core.inference import predict_image
 from demo.core.labels import load_class_names
 from demo.components import show_prediction
+
+ensure_cloud_data_or_stop()
 
 st.title("Backdoor Attack")
 st.write("So sánh dự đoán trên ảnh gốc và ảnh được gắn trigger.")
