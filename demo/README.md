@@ -21,6 +21,7 @@ demo/
     defenses.py
     label_flipping.py
     loss_based_filtering.py
+    activation_clustering.py
   charts.py            # biểu đồ Plotly dùng chung
   dev/
     make_sample_results.py  # sinh dữ liệu GIẢ để xem thử giao diện
@@ -32,6 +33,7 @@ demo/
     5_Backdoor_Analysis.py
     6_Label_Flipping_Analysis.py
     7_Loss_Based_Filtering_Defense.py
+    8_Activation_Clustering_Defense.py
 ```
 
 Các trang chỉ gọi các hàm dùng chung trong `core/`. Khi bổ sung phân tích Backdoor hoặc defense, ưu tiên thêm plugin trong `analysis/` thay vì viết lại logic trong page.
@@ -88,6 +90,7 @@ python -m streamlit run demo/app.py
 - **Backdoor Analysis**: tự dò CSV Backdoor (per-run, đã tổng hợp mean/std, per-class, dạng long). Có 5 tab: ASR & Clean Accuracy theo rate (kèm bảng "rate tối thiểu để đạt ASR ≥ ngưỡng"), đánh đổi ASR–CA, trigger size/position (+ heatmap size × rate), phân tán theo seed, dữ liệu & tải CSV. Tự nhận cột theo tên, có thể sửa thủ công trong phần "Ánh xạ cột và thang đo".
 - **Label Flipping Analysis**: phân tích kết quả tấn công Label Flipping (`results/label_flipping/`), tự động loại trừ các file `E-LF*` thuộc nhánh phòng thủ để tránh trộn số liệu.
 - **Loss-based Filtering Defense**: giao diện phân tích & demo kết quả pipeline phòng thủ từ `results/defenses/loss-based_filtering` (5 tab: so sánh khôi phục Baseline/Attack/Defense/Oracle, hiệu năng Detection Stage 2.1, phân tích chi tiết 13,028 mẫu `detection_scores.csv` & mô phỏng ngưỡng `score_knn` vs `score_loss`, demo inference đối chiếu 3 checkpoint với `recovered_model.pth`, xuất bảng chuẩn hóa). Kèm nhãn phân biệt rõ quy ước tên `E-LF*` giữa Attack (Label Flipping) và Defense (Loss-based Filtering).
+- **Activation Clustering Defense**: giao diện phân tích & demo kết quả pipeline phòng thủ từ `results/defenses/activation_clustering` đồng bộ trực tiếp từ Cloudflare R2 (6 tab: ma trận phát hiện đa kịch bản `E-AC1`, độ nhạy 54 cấu hình siêu tham số `E-AC2`, khôi phục trên subset 30% `E-AC3` & xác nhận trên full train set 43,429 mẫu `E-AC4` kèm tổng hợp `mean ± std` cho Detection và lưu ý phạm vi 1 run đại diện cho Recovery, khảo sát quyết định cụm 38 lớp & tọa độ PCA 2D tải on-demand từ R2, demo inference trực tiếp với 3 checkpoint `recovered_model.pth`, xuất CSV chuẩn hóa).
 
 ### Quy ước biểu đồ
 - Trục X số luôn sắp theo giá trị thật; trục có tiêu đề và đơn vị (%).

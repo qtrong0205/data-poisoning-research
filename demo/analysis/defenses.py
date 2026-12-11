@@ -21,9 +21,14 @@ ACTIVATION_CLUSTERING_ANALYSIS = AnalysisPlugin(
     key="activation_clustering",
     title="Defense 2 — Activation Clustering",
     description=(
-        "Khung phân tích pipeline phân cụm activation: hiệu năng sau lọc và "
-        "các metrics phát hiện poison. Có thể mở rộng thêm cluster-level metrics."
+        "Khung phân tích pipeline phân cụm activation (PCA + 2-Means trên từng nhãn gán): "
+        "ma trận phát hiện đa kịch bản (E-AC1), độ nhạy 54 cấu hình siêu tham số (E-AC2), "
+        "khôi phục mô hình trên subset 30% (E-AC3) và xác nhận trên full train set 43,429 mẫu (E-AC4)."
     ),
-    filename_keywords=("activation_cluster", "activation_clustering", "ac_"),
-    metric_columns=("accuracy", "clean_accuracy", "macro_f1", "weighted_f1", "precision", "recall", "detector_f1", "false_positive_rate", "missed_poison_rate"),
+    filename_keywords=("activation_cluster", "activation_clustering", "eac1", "eac2", "eac3", "eac4", "ac_"),
+    metric_columns=(
+        "precision", "recall", "f1", "fpr", "retained_ratio",
+        "flagged_count", "poison_count", "tp", "fp", "fn", "tn",
+        "accuracy", "macro_f1", "asr",
+    ),
 )

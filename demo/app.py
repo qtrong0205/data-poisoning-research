@@ -15,13 +15,12 @@ cloud_info = ensure_cloud_data_or_stop()
 st.title("🌿 Data Poisoning Research — PlantVillage")
 st.write(
     "Demo minh họa ảnh hưởng của các cuộc tấn công dữ liệu (**Label Flipping**, **Backdoor**) "
-    "và hiệu quả khôi phục của pipeline phòng thủ (**Loss-based Filtering**) lên mô hình "
+    "và hiệu quả của hai pipeline phòng thủ (**Loss-based Filtering**, **Activation Clustering**) lên mô hình "
     "MobileNetV2 trên bộ dữ liệu PlantVillage."
 )
 st.info(
-    "Chọn một trang ở thanh điều hướng bên trái. Các trang inference sử dụng "
-    "checkpoint đã train; các trang phân tích (Backdoor, Label Flipping, Loss-based Filtering Defense) "
-    "đọc trực tiếp từ các file CSV/JSON kết quả thí nghiệm."
+    "Chọn một trang ở thanh điều hướng bên trái. Dữ liệu kết quả thí nghiệm (CSV/JSON/PNG) và "
+    "các checkpoint mô hình được đồng bộ trực tiếp / tải theo yêu cầu từ **Cloudflare R2**."
 )
 
 render_elf_naming_notice(context="overview", expanded=False)

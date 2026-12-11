@@ -137,9 +137,11 @@ def classify_pipeline_tag(path: Path) -> dict[str, Any]:
             "elf_code": elf_code,
         }
     if "activation_clustering" in normalized:
+        eac_m = re.search(r"(E-AC\d+)", str(path), re.IGNORECASE)
+        eac_tag = f" {eac_m.group(1).upper()}" if eac_m else ""
         return {
             "pipeline": "defense_ac",
-            "badge": "🛡️ [DEFENSE · Activation Clustering]",
+            "badge": f"🛡️ [DEFENSE · Activation Clustering{eac_tag}]",
             "is_elf_ambiguous": False,
             "elf_code": elf_code,
         }

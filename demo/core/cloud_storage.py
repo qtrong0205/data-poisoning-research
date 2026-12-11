@@ -10,11 +10,13 @@ Responsibilities:
 - Avoid downloading files that already exist locally.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Optional, Iterable
 from urllib.parse import urlparse
 
 import os
+import threading
 import boto3
 import streamlit as st
 
@@ -28,6 +30,7 @@ from demo.config import (
     CHECKPOINTS,
     CLASS_MAPPING_PATH,
     CLASS_MAPPING_R2_KEY,
+    R2_DEFERRED_RESULT_FILENAMES,
     RESULTS_DATA_ROOT,
     RESULTS_R2_PREFIX,
     RESULTS_ROOTS,
@@ -193,6 +196,52 @@ def _safe_destination(
     return destination
 
 
+def _download_object_with_client(
+    client,
+    bucket: str,
+    object_key: str,
+    destination: Path,
+    force: bool = False,
+) -> bool:
+    """
+    Thread-safe download of one R2 object using a pre-initialized client.
+    """
+
+    destination = Path(destination)
+
+    if destination.exists() and not force:
+        return False
+
+    destination.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    temp_path = destination.with_name(
+        f"{destination.name}.{threading.get_ident()}.tmp"
+    )
+
+    try:
+        client.download_file(
+            bucket,
+            object_key,
+            str(temp_path),
+        )
+
+        # Replace the destination only after successful download.
+        temp_path.replace(destination)
+
+        return True
+
+    except (ClientError, BotoCoreError, OSError) as exc:
+        if temp_path.exists():
+            temp_path.unlink()
+
+        raise RuntimeError(
+            f"Failed to download R2 object: {object_key}"
+        ) from exc
+
+
 def _download_object(
     object_key: str,
     destination: Path,
@@ -211,36 +260,13 @@ def _download_object(
     if destination.exists() and not force:
         return False
 
-    destination.parent.mkdir(
-        parents=True,
-        exist_ok=True,
+    return _download_object_with_client(
+        client=get_r2_client(),
+        bucket=get_bucket_name(),
+        object_key=object_key,
+        destination=destination,
+        force=force,
     )
-
-    temp_path = destination.with_name(
-        destination.name + ".tmp"
-    )
-
-    try:
-        client = get_r2_client()
-
-        client.download_file(
-            get_bucket_name(),
-            object_key,
-            str(temp_path),
-        )
-
-        # Replace the destination only after successful download.
-        temp_path.replace(destination)
-
-        return True
-
-    except (ClientError, BotoCoreError, OSError) as exc:
-        if temp_path.exists():
-            temp_path.unlink()
-
-        raise RuntimeError(
-            f"Failed to download R2 object: {object_key}"
-        ) from exc
 
 
 def download_object(
@@ -275,6 +301,77 @@ def ensure_class_mapping(
     )
 
 
+def r2_key_for_result_path(
+    local_path: Path,
+) -> Optional[str]:
+    """
+    Convert a local path inside RESULTS_DATA_ROOT to its Cloudflare R2 object key.
+    Returns None if local_path is outside RESULTS_DATA_ROOT.
+    """
+
+    resolved_target = Path(local_path).resolve()
+    resolved_root = Path(RESULTS_DATA_ROOT).resolve()
+
+    try:
+        relative_path = resolved_target.relative_to(resolved_root)
+    except ValueError:
+        return None
+
+    return (
+        RESULTS_R2_PREFIX.rstrip("/")
+        + "/"
+        + relative_path.as_posix()
+    )
+
+
+def result_exists_local_or_r2(
+    local_path: Path,
+    r2_keys: Optional[set[str]] = None,
+) -> bool:
+    """
+    Check whether a result artifact exists locally or in the listed R2 keys.
+    """
+
+    local_path = Path(local_path)
+    if local_path.exists():
+        return True
+    if not r2_keys:
+        return False
+    object_key = r2_key_for_result_path(local_path)
+    return bool(object_key and object_key in r2_keys)
+
+
+def ensure_result_path(
+    result_path: Path,
+    force: bool = False,
+) -> Path:
+    """
+    Ensure any result/artifact file inside RESULTS_DATA_ROOT exists locally,
+    downloading it on demand from Cloudflare R2 if missing.
+    """
+
+    result_path = Path(result_path)
+
+    if result_path.exists() and not force:
+        return result_path
+
+    if not is_r2_configured():
+        return result_path
+
+    resolved_path = result_path.resolve()
+    object_key = r2_key_for_result_path(resolved_path)
+    if object_key is None:
+        raise ValueError(
+            "Result path must be inside RESULTS_DATA_ROOT."
+        )
+
+    return download_object(
+        object_key=object_key,
+        destination=resolved_path,
+        force=force,
+    )
+
+
 def ensure_checkpoint_path(
     checkpoint_path: Path,
     force: bool = False,
@@ -284,37 +381,15 @@ def ensure_checkpoint_path(
     downloading it on demand from Cloudflare R2 if missing.
     """
 
-    checkpoint_path = Path(checkpoint_path)
-
-    if checkpoint_path.exists() and not force:
-        return checkpoint_path
-
-    if not is_r2_configured():
-        return checkpoint_path
-
-    resolved_ckpt = checkpoint_path.resolve()
-    resolved_root = Path(RESULTS_DATA_ROOT).resolve()
-
     try:
-        relative_path = resolved_ckpt.relative_to(
-            resolved_root
+        return ensure_result_path(
+            result_path=checkpoint_path,
+            force=force,
         )
     except ValueError as exc:
         raise ValueError(
             "Checkpoint path must be inside RESULTS_DATA_ROOT."
         ) from exc
-
-    object_key = (
-        RESULTS_R2_PREFIX.rstrip("/")
-        + "/"
-        + relative_path.as_posix()
-    )
-
-    return download_object(
-        object_key=object_key,
-        destination=resolved_ckpt,
-        force=force,
-    )
 
 
 def ensure_checkpoint(
@@ -376,35 +451,27 @@ def download_prefix(
     object_prefix: str,
     destination_root: Path,
     allowed_extensions: Optional[Iterable[str]] = None,
+    excluded_filenames: Optional[Iterable[str]] = None,
     force: bool = False,
+    max_workers: int = 8,
 ) -> int:
     """
     Download all objects under an R2 prefix.
 
-    Example:
-        object_prefix = "results/baseline/analysis/"
-        destination_root = RESULTS_DATA_ROOT
-
-    The resulting local structure will be:
-
-        RESULTS_DATA_ROOT/
-            baseline/
-                analysis/
-                    file.csv
-
     Args:
         object_prefix:
             R2 prefix to list.
-
         destination_root:
             Local root directory.
-
         allowed_extensions:
-            Optional extension filter, e.g.
-            (".csv", ".json", ".png").
-
+            Optional extension filter, e.g. (".csv", ".json", ".png").
+        excluded_filenames:
+            Optional set of base filenames to skip during bulk sync
+            (e.g. heavy per-sample dumps loaded on demand via ensure_result_path).
         force:
             Redownload existing files.
+        max_workers:
+            Number of parallel download threads for missing objects.
 
     Returns:
         Number of files downloaded.
@@ -422,11 +489,22 @@ def download_prefix(
         destination_root
     ).resolve()
 
+    normalized_extensions = (
+        {ext.lower() for ext in allowed_extensions}
+        if allowed_extensions is not None
+        else None
+    )
+    excluded_names = (
+        {name.lower() for name in excluded_filenames}
+        if excluded_filenames is not None
+        else set()
+    )
+
     paginator = client.get_paginator(
         "list_objects_v2"
     )
 
-    downloaded_count = 0
+    pending_tasks: list[tuple[str, Path]] = []
 
     try:
         pages = paginator.paginate(
@@ -447,14 +525,12 @@ def download_prefix(
                 if not relative_key:
                     continue
 
-                if allowed_extensions is not None:
-                    suffix = Path(relative_key).suffix.lower()
+                rel_path = Path(relative_key)
+                if rel_path.name.lower() in excluded_names:
+                    continue
 
-                    normalized_extensions = {
-                        ext.lower()
-                        for ext in allowed_extensions
-                    }
-
+                if normalized_extensions is not None:
+                    suffix = rel_path.suffix.lower()
                     if suffix not in normalized_extensions:
                         continue
 
@@ -463,14 +539,42 @@ def download_prefix(
                     relative_key,
                 )
 
-                downloaded = _download_object(
-                    object_key=object_key,
-                    destination=destination,
-                    force=force,
-                )
+                if destination.exists() and not force:
+                    continue
 
-                if downloaded:
+                pending_tasks.append((object_key, destination))
+
+        if not pending_tasks:
+            return 0
+
+        downloaded_count = 0
+        workers = max(1, min(max_workers, len(pending_tasks)))
+        if workers == 1:
+            for object_key, destination in pending_tasks:
+                if _download_object_with_client(
+                    client,
+                    bucket,
+                    object_key,
+                    destination,
+                    force=force,
+                ):
                     downloaded_count += 1
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = [
+                    pool.submit(
+                        _download_object_with_client,
+                        client,
+                        bucket,
+                        object_key,
+                        destination,
+                        force,
+                    )
+                    for object_key, destination in pending_tasks
+                ]
+                for fut in futures:
+                    if fut.result():
+                        downloaded_count += 1
 
     except (ClientError, BotoCoreError) as exc:
         raise RuntimeError(
@@ -486,8 +590,9 @@ def sync_results(
     """
     Download analysis/result files required by the demo.
 
-    Checkpoints are intentionally excluded.
-    They are downloaded separately through ensure_checkpoint().
+    Checkpoints and heavy per-sample dumps (R2_DEFERRED_RESULT_FILENAMES)
+    are intentionally excluded from startup bulk sync and downloaded on demand
+    via ensure_checkpoint() / ensure_result_path().
     """
 
     downloaded_count = 0
@@ -495,6 +600,8 @@ def sync_results(
     extensions = (
         ".csv",
         ".json",
+        ".yaml",
+        ".yml",
         ".png",
         ".jpg",
         ".jpeg",
@@ -524,6 +631,7 @@ def sync_results(
             object_prefix=object_prefix,
             destination_root=local_root,
             allowed_extensions=extensions,
+            excluded_filenames=R2_DEFERRED_RESULT_FILENAMES,
             force=force,
         )
 

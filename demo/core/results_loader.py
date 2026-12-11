@@ -13,8 +13,13 @@ def discover_result_files(roots=None):
             continue
         for path in root.rglob("*"):
             if path.is_file() and path.suffix.lower() in {".csv", ".json"}:
-                # Ignore large manifests; they are input data, not metric outputs.
-                if path.name in {"manifest_train.csv", "manifest_test.csv", "poison_manifest.json"}:
+                # Ignore large manifests / raw sample dumps; they are not summary metric tables.
+                if path.name in {
+                    "manifest_train.csv",
+                    "manifest_test.csv",
+                    "asr_test_manifest.csv",
+                    "poison_manifest.json",
+                }:
                     continue
                 found.append(path)
     return sorted(set(found), key=lambda p: str(p).lower())
