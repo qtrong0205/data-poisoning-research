@@ -14,14 +14,19 @@ from demo import charts
 from demo.analysis.activation_clustering import (
     ACDetectionRun,
     ACRecoveryRun,
+    ACTIVATION_CLUSTERING_R2_PREFIX,
     ATTACK_SCENARIO_META,
     BACKDOOR_TARGET_CLASS_IDX,
     BACKDOOR_TARGET_CLASS_NAME,
     EAC_EXPERIMENT_INFO,
+    R2_DEFERRED_RESULT_FILENAMES,
     build_recovery_comparison_df,
     discover_ac_detection_runs,
     discover_ac_recovery_runs,
+    download_prefix,
+    ensure_result_path,
     find_ac_root,
+    is_r2_configured,
     load_eac1_matrix,
     load_eac2_grid,
     load_eac4_matrix,
@@ -33,21 +38,38 @@ from demo.analysis.activation_clustering import (
 )
 from demo.components import show_prediction
 from demo.config import (
-    ACTIVATION_CLUSTERING_R2_PREFIX,
     CHECKPOINTS,
     TRIGGER_POSITION,
     TRIGGER_SIZE,
 )
-from demo.core.cloud_storage import (
-    ensure_cloud_data_or_stop,
-    ensure_result_path,
-    is_r2_configured,
-)
+from demo.core.cloud_storage import ensure_cloud_data_or_stop
 from demo.core.inference import predict_image, predict_image_from_path
 from demo.core.labels import load_class_names
 from demo.core.trigger import apply_white_square_trigger
 
 cloud_state = ensure_cloud_data_or_stop()
+
+
+@st.cache_resource(show_spinner="Đang đồng bộ dữ liệu Activation Clustering từ Cloudflare R2...")
+def _ensure_ac_prefix_synced() -> int:
+    """Đảm bảo thư mục `activation_clustering` đã được đồng bộ kể cả khi container
+    Streamlit Cloud đã chạy và cache `load_cloud_data()` từ phiên deploy trước đó.
+    """
+    if not is_r2_configured():
+        return 0
+    root = find_ac_root()
+    marker = root / "E-AC1" / "eac1_detection_matrix.csv"
+    if marker.exists():
+        return 0
+    return download_prefix(
+        object_prefix=ACTIVATION_CLUSTERING_R2_PREFIX,
+        destination_root=root,
+        allowed_extensions=(".csv", ".json", ".yaml", ".yml", ".png"),
+        excluded_filenames=R2_DEFERRED_RESULT_FILENAMES,
+    )
+
+
+_ensure_ac_prefix_synced()
 
 
 def render_eac4_scope_notice() -> None:

@@ -13,6 +13,7 @@ Thiết kế sẵn sàng cho deploy (Streamlit Community Cloud / Docker):
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import importlib
 import json
 import math
 import re
@@ -22,21 +23,79 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from demo.config import (
-    ACTIVATION_CLUSTERING_CHECKPOINTS,
-    ACTIVATION_CLUSTERING_DIR,
-    ACTIVATION_CLUSTERING_R2_PREFIX,
-    PROJECT_ROOT,
-    RESULTS_DATA_ROOT,
-    RESULTS_R2_PREFIX,
-    RESULTS_ROOTS,
+import demo.config as _demo_config
+
+# Trên Streamlit Community Cloud, khi `git push` vào container đang chạy sẵn,
+# `sys.modules["demo.config"]` và `sys.modules["demo.core.cloud_storage"]` có thể
+# vẫn giữ bản cũ trong RAM cho tới khi Reboot App. Tự động reload tại chỗ để
+# đảm bảo hot-reload khi deploy không bao giờ gây ImportError.
+if not hasattr(_demo_config, "ACTIVATION_CLUSTERING_CHECKPOINTS"):
+    _demo_config = importlib.reload(_demo_config)
+
+PROJECT_ROOT = _demo_config.PROJECT_ROOT
+RESULTS_DATA_ROOT = _demo_config.RESULTS_DATA_ROOT
+RESULTS_R2_PREFIX = _demo_config.RESULTS_R2_PREFIX
+RESULTS_ROOTS = _demo_config.RESULTS_ROOTS
+ACTIVATION_CLUSTERING_DIR = getattr(
+    _demo_config,
+    "ACTIVATION_CLUSTERING_DIR",
+    Path(RESULTS_DATA_ROOT) / "defenses" / "activation_clustering",
 )
-from demo.core.cloud_storage import (
-    ensure_result_path,
-    is_r2_configured,
-    list_r2_object_keys,
-    result_exists_local_or_r2,
+ACTIVATION_CLUSTERING_R2_PREFIX = getattr(
+    _demo_config,
+    "ACTIVATION_CLUSTERING_R2_PREFIX",
+    RESULTS_R2_PREFIX.rstrip("/") + "/defenses/activation_clustering",
 )
+ACTIVATION_CLUSTERING_CHECKPOINTS = getattr(
+    _demo_config,
+    "ACTIVATION_CLUSTERING_CHECKPOINTS",
+    {
+        "eac3_rate_0.05_seed_42": (
+            ACTIVATION_CLUSTERING_DIR
+            / "E-AC3"
+            / "E-BD1_rate_0.05_size_16_bottom_right_seed_42_recovery"
+            / "checkpoint"
+            / "recovered_model.pth"
+        ),
+        "eac3_rate_0.20_seed_42": (
+            ACTIVATION_CLUSTERING_DIR
+            / "E-AC3"
+            / "E-BD1_rate_0.20_size_16_bottom_right_seed_42_recovery"
+            / "checkpoint"
+            / "recovered_model.pth"
+        ),
+        "eac4_rate_0.05_seed_42": (
+            ACTIVATION_CLUSTERING_DIR
+            / "E-AC4"
+            / "E-BD4_rate_0.05_size_16_bottom_right_seed_42_recovery"
+            / "checkpoint"
+            / "recovered_model.pth"
+        ),
+    },
+)
+R2_DEFERRED_RESULT_FILENAMES = getattr(
+    _demo_config,
+    "R2_DEFERRED_RESULT_FILENAMES",
+    (
+        "sample_results.csv",
+        "detection_samples_with_class.csv",
+        "asr_test_manifest.csv",
+        "clean_predictions.csv",
+        "asr_predictions.csv",
+        "pca_target_class.png",
+    ),
+)
+
+import demo.core.cloud_storage as _cloud_storage
+
+if not hasattr(_cloud_storage, "ensure_result_path"):
+    _cloud_storage = importlib.reload(_cloud_storage)
+
+ensure_result_path = _cloud_storage.ensure_result_path
+is_r2_configured = _cloud_storage.is_r2_configured
+list_r2_object_keys = _cloud_storage.list_r2_object_keys
+result_exists_local_or_r2 = _cloud_storage.result_exists_local_or_r2
+download_prefix = _cloud_storage.download_prefix
 
 
 BACKDOOR_TARGET_CLASS_IDX = 10

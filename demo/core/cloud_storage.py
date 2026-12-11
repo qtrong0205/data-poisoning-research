@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional, Iterable
 from urllib.parse import urlparse
 
+import importlib
 import os
 import threading
 import boto3
@@ -26,14 +27,28 @@ from botocore.exceptions import (
     BotoCoreError,
 )
 
-from demo.config import (
-    CHECKPOINTS,
-    CLASS_MAPPING_PATH,
-    CLASS_MAPPING_R2_KEY,
-    R2_DEFERRED_RESULT_FILENAMES,
-    RESULTS_DATA_ROOT,
-    RESULTS_R2_PREFIX,
-    RESULTS_ROOTS,
+import demo.config as _demo_config
+
+if not hasattr(_demo_config, "R2_DEFERRED_RESULT_FILENAMES"):
+    _demo_config = importlib.reload(_demo_config)
+
+CHECKPOINTS = _demo_config.CHECKPOINTS
+CLASS_MAPPING_PATH = _demo_config.CLASS_MAPPING_PATH
+CLASS_MAPPING_R2_KEY = _demo_config.CLASS_MAPPING_R2_KEY
+RESULTS_DATA_ROOT = _demo_config.RESULTS_DATA_ROOT
+RESULTS_R2_PREFIX = _demo_config.RESULTS_R2_PREFIX
+RESULTS_ROOTS = _demo_config.RESULTS_ROOTS
+R2_DEFERRED_RESULT_FILENAMES = getattr(
+    _demo_config,
+    "R2_DEFERRED_RESULT_FILENAMES",
+    (
+        "sample_results.csv",
+        "detection_samples_with_class.csv",
+        "asr_test_manifest.csv",
+        "clean_predictions.csv",
+        "asr_predictions.csv",
+        "pca_target_class.png",
+    ),
 )
 
 
