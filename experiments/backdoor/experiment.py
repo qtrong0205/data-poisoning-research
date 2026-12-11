@@ -4,6 +4,7 @@ import argparse
 import copy
 import json
 import random
+import sys
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -15,19 +16,21 @@ import torch
 import yaml
 from tqdm.auto import tqdm
 
-from src.data.loading.data_setup import (
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.attacks.backdoor.prepare_data import main as prepare_backdoor_data
+from src.data.data_setup import (
     BackdoorDataset,
     ImageDataset,
     create_dataloader,
     create_transform,
 )
-from src.attacks.backdoor.prepare_data import main as prepare_backdoor_data
-from src.evaluation.attacks.backdoor.eval import evaluate_model
-from src.models.baseline.engine import train
-from src.models.baseline.model_builder import build_model
+from src.evaluation.backdoor import evaluate_model
+from src.models.engine import train
+from src.models.model_builder import build_model
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 BACKDOOR_CONFIG_PATH = (
     PROJECT_ROOT / "configs/attacks/backdoor/backdoor.yaml"
@@ -386,7 +389,7 @@ def ensure_poisoned_manifests(
     missing_rates = []
 
     for rate in required_rates:
-        rate_dir = experiment_manifest_root / f"rate_{float(rate):g}"
+        rate_dir = experiment_manifest_root / f"rate_{format_rate(rate)}"
 
         manifest_path = rate_dir / "manifest_train.csv"
         metadata_path = rate_dir / "metadata.json"

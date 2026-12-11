@@ -20,8 +20,8 @@ from experiments.backdoor.experiment import get_experiment_variants
 
 
 BACKDOOR_CONFIG = PROJECT_ROOT / "configs/attacks/backdoor/backdoor.yaml"
-LABEL_FLIPPING_CONFIG = PROJECT_ROOT / "configs/attacks/Label_flipping/Label_flipping.yaml"
-DEFENSE_CONFIG = PROJECT_ROOT / "configs/defense/activation_clustering/activation_clustering.yaml"
+LABEL_FLIPPING_CONFIG = PROJECT_ROOT / "configs/attacks/label_flipping/label_flipping.yaml"
+DEFENSE_CONFIG = PROJECT_ROOT / "configs/defenses/activation_clustering/activation_clustering.yaml"
 
 
 def read_yaml(path):

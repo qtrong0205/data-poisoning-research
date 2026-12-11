@@ -38,18 +38,18 @@ htmlcov/
 
 # Local data and generated training artifacts
 data/raw/
+data/plantvillage dataset/
 data/splits/
 data/processed/
 data/poisoned/
 *.pth
 *.pt
 *.ckpt
-data/poisoned/*
 
-# Experiment
-experiments/*/results/
-experiments/*/checkpoints/
-models/checkpoints/
+# Experiment and result outputs
+experiments/**/results/
+experiments/**/checkpoints/
+experiments/**/logs/
 outputs/
 results/
 

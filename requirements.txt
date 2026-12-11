@@ -1,8 +1,7 @@
 numpy
-onnxruntime
-onnx
 Pillow
 pandas
+PyYAML
 scikit-learn
 torch
 torchvision

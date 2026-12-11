@@ -3,6 +3,7 @@
 import argparse
 import json
 import random
+import sys
 from pathlib import Path
 from time import perf_counter
 from typing import Any
@@ -13,19 +14,22 @@ import torch
 import yaml
 from tqdm.auto import tqdm
 
-from src.data.loading.data_setup import (
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.data.data_setup import (
     ImageDataset,
     LabelFlippingDataset,
     create_dataloader,
     create_transform,
 )
-from src.evaluation.attacks.label_flipping.eval import evaluate_model
-from src.models.baseline.engine import train
-from src.models.baseline.model_builder import build_model
+from src.evaluation.label_flipping import evaluate_model
+from src.models.engine import train
+from src.models.model_builder import build_model
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CONFIG_PATH = PROJECT_ROOT / "configs" / "attacks" / "Label_flipping" / "Label_flipping.yaml"
+CONFIG_PATH = PROJECT_ROOT / "configs" / "attacks" / "label_flipping" / "label_flipping.yaml"
 DATASET_CONFIG_PATH = PROJECT_ROOT / "configs" / "dataset" / "dataset.yaml"
 BASELINE_CONFIG_PATH = PROJECT_ROOT / "configs" / "baseline" / "baseline.yaml"
 

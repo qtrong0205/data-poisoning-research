@@ -21,7 +21,7 @@ export DP_BACKDOOR_DATA_ROOT="$DP_DATA_ROOT/poisoned/backdoor"
 export DP_RESULTS_ROOT="$DP_DRIVE_ROOT/results"
 ```
 
-Notebook `notebooks/defenses/activation_clustering.ipynb` cũng có cell thiết lập Drive và đặt các biến này trong kernel. Nếu vừa đổi đường dẫn Drive, chạy lại cell đó.
+Notebook `notebooks/defenses/activation_clustering/activation_clustering_experiment.ipynb` cũng có cell thiết lập Drive và đặt các biến này trong kernel. Nếu vừa đổi đường dẫn Drive, chạy lại cell đó.
 
 ### Đầu vào cần có
 
@@ -71,7 +71,7 @@ Chọn một cấu hình Attack đại diện đã có checkpoint. Ví dụ:
   --silhouette-thresholds 0.10 0.15
 ```
 
-Nếu bỏ các tham số grid, script dùng toàn bộ candidate trong `configs/defense/activation_clustering/activation_clustering.yaml`. Grid mặc định có 54 tổ hợp; mỗi tổ hợp hiện trích activation riêng nên nên bắt đầu bằng grid gọn hoặc một vài candidate.
+Nếu bỏ các tham số grid, script dùng toàn bộ candidate trong `configs/defenses/activation_clustering/activation_clustering.yaml`. Grid mặc định có 54 tổ hợp; mỗi tổ hợp hiện trích activation riêng nên nên bắt đầu bằng grid gọn hoặc một vài candidate.
 
 So sánh `eac2_parameter_comparison.csv`, hình PCA và `clusters.json`. Khi đã chọn cấu hình, ghi các giá trị cố định vào phần `defense` của YAML. Sau đó dùng cấu hình đã chốt cho E-AC3/E-AC4. Ghi lại lý do chọn layer và ngưỡng trong báo cáo; E-AC2 là bước tuning, không gộp với kết quả confirm.
 

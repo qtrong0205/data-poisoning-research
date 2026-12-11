@@ -1,13 +1,15 @@
 
+import argparse
+import json
+import random
 from pathlib import Path
 
 import pandas as pd
 import yaml
-import json
-import random
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_CONFIG = "configs/attacks/backdoor/backdoor.yaml"
 
 
 def load_config(config_path):
@@ -431,9 +433,6 @@ def main(experiment_id, config_path):
     return results
 
 
-import argparse
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Prepare poisoned manifests for a selected experiment."
@@ -442,19 +441,18 @@ if __name__ == "__main__":
     parser.add_argument(
         "--experiment",
         required=True,
-        choices=["E-BD1", "E-BD2", "E-BD3", "E-BD4"],
-        help="Experiment ID to prepare."
+        help="Experiment ID to prepare (e.g. E-BD1, E-BD2, E-BD3, E-BD4).",
     )
 
     parser.add_argument(
         "--config",
-        required=True,
-        help="Path to backdoor YAML configuration."
+        default=DEFAULT_CONFIG,
+        help="Path to backdoor YAML configuration.",
     )
 
     args = parser.parse_args()
 
     main(
         experiment_id=args.experiment,
-        config_path=args.config
+        config_path=args.config,
     )

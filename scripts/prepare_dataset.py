@@ -11,7 +11,7 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.data.splitting.split_dataset import create_manifests, split_dataset
+from src.data.split_dataset import create_manifests, split_dataset
 
 
 def validate_manifests(

@@ -72,7 +72,7 @@ Adapter có thử một số module path phổ biến. Nếu project đang dùng
 Từ thư mục gốc repository:
 
 ```bash
-pip install -r requirements-demo.txt
+pip install -r demo/requirements.txt
 ```
 
 Cài `torch` và `torchvision` theo đúng phiên bản CPU/CUDA của môi trường. Sau đó:

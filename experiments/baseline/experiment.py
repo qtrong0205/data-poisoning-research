@@ -3,8 +3,9 @@
 import argparse
 import json
 import random
-from time import perf_counter
+import sys
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import numpy as np
@@ -12,17 +13,20 @@ import torch
 import yaml
 from tqdm.auto import tqdm
 
-from src.data.loading.data_setup import (
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.data.data_setup import (
     ImageDataset,
     create_dataloader,
     create_transform,
 )
-from src.evaluation.baseline.eval import evaluate_model
-from src.models.baseline.engine import train
-from src.models.baseline.model_builder import build_model
+from src.evaluation.baseline import evaluate_model
+from src.models.engine import train
+from src.models.model_builder import build_model
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATASET_CONFIG_PATH = PROJECT_ROOT / "configs" / "dataset" / "dataset.yaml"
 BASELINE_CONFIG_PATH = PROJECT_ROOT / "configs" / "baseline" / "baseline.yaml"
 

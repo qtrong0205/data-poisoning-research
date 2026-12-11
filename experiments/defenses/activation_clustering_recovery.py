@@ -22,9 +22,9 @@ from experiments.backdoor.experiment import (
     get_experiment_variants,
     set_seed,
 )
-from src.evaluation.attacks.backdoor.eval import evaluate_model
-from src.models.baseline.engine import train
-from src.models.baseline.model_builder import build_model
+from src.evaluation.backdoor import evaluate_model
+from src.models.engine import train
+from src.models.model_builder import build_model
 
 
 BACKDOOR_CONFIG = PROJECT_ROOT / "configs/attacks/backdoor/backdoor.yaml"
@@ -148,7 +148,7 @@ def run(args):
     dataset_config = read_yaml(DATASET_CONFIG)
     baseline_config = read_yaml(BASELINE_CONFIG)
     defense_config = read_yaml(
-        PROJECT_ROOT / "configs/defense/activation_clustering/activation_clustering.yaml"
+        PROJECT_ROOT / "configs/defenses/activation_clustering/activation_clustering.yaml"
     )
     experiment_id = args.experiment
     if experiment_id not in attack_config["experiments"]:

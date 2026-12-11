@@ -26,7 +26,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.data.loading.data_setup import (
+from src.data.data_setup import (
     BackdoorDataset,
     ImageDataset,
     LabelFlippingDataset,
@@ -35,14 +35,14 @@ from src.data.loading.data_setup import (
 )
 from src.defenses.activation_clustering.clustering import activation_clustering
 from src.defenses.activation_clustering.feature_extractor import extract_activations
-from src.evaluation.defenses.activation_clustering.detection_metric import detection_metrics
-from src.models.baseline.model_builder import build_model
+from src.evaluation.detection import detection_metrics
+from src.models.model_builder import build_model
 
 
 BACKDOOR_CONFIG = PROJECT_ROOT / "configs/attacks/backdoor/backdoor.yaml"
 DATASET_CONFIG = PROJECT_ROOT / "configs/dataset/dataset.yaml"
 BASELINE_CONFIG = PROJECT_ROOT / "configs/baseline/baseline.yaml"
-DEFENSE_CONFIG = PROJECT_ROOT / "configs/defense/activation_clustering/activation_clustering.yaml"
+DEFENSE_CONFIG = PROJECT_ROOT / "configs/defenses/activation_clustering/activation_clustering.yaml"
 
 
 def read_yaml(path):
@@ -206,7 +206,7 @@ def run(args):
         attack_data_config = attack["data"]
         attack_settings = attack["attack"]
     else:
-        lf_config_path = PROJECT_ROOT / "configs/attacks/Label_flipping/Label_flipping.yaml"
+        lf_config_path = PROJECT_ROOT / "configs/attacks/label_flipping/label_flipping.yaml"
         attack = read_yaml(lf_config_path)
         if args.experiment not in attack["experiments"]:
             raise ValueError(f"Unknown Label Flipping experiment {args.experiment!r}")

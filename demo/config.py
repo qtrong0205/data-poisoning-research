@@ -21,12 +21,12 @@ RESULTS_DATA_ROOT = Path(
 
 MODEL_BUILDER_MODULE = os.getenv(
     "MODEL_BUILDER_MODULE",
-    "src.models.baseline.model_builder"
+    "src.models.model_builder"
 )
 
 DATA_SETUP_MODULE = os.getenv(
     "DATA_SETUP_MODULE",
-    "src.data.loading.data_setup"
+    "src.data.data_setup"
 )
 
 NUM_CLASSES = 38
