@@ -63,15 +63,13 @@ Các số liệu dưới đây là kết quả của cấu hình và seed đư�
 
 ## Demo trực quan
 
-Ứng dụng Streamlit hỗ trợ upload ảnh để xem dự đoán Baseline/Attack, duyệt kết quả và trực quan hóa các phân tích Backdoor, Label Flipping, Loss-based Filtering và Activation Clustering.
+Ứng dụng Streamlit hỗ trợ upload ảnh lá cây để chạy inference và đối chiếu dự đoán qua ba trang: **Baseline**, **Backdoor** và **Label Flipping**.
 
-Demo là lớp trình bày kết quả, **không thay thế pipeline thực nghiệm**:
+Demo là lớp minh họa inference trực quan, **không thay thế pipeline thực nghiệm**:
 
-- Trang Backdoor gắn trigger minh họa lên ảnh upload; đây không phải phép đo ASR trên test set.
-- Label Flipping xảy ra trên nhãn train, không phải thao tác biến đổi ảnh ở inference.
-- Các trang defense đọc artifact đã xuất; không tự chạy detector hoặc retrain mô hình.
-- Mã `E-LF*` xuất hiện trong cả Label Flipping và nhánh Loss-based Filtering; cần phân biệt theo thư mục và loại pipeline.
-- Có thể dùng dữ liệu tổng hợp để kiểm tra giao diện, nhưng các số liệu đó không phải kết quả nghiên cứu.
+- Trang **Baseline** dự đoán lớp bệnh trên ảnh upload bằng checkpoint sạch.
+- Trang **Backdoor** gắn trigger minh họa lên ảnh upload để so sánh dự đoán trước và sau khi chèn trigger; đây không phải phép đo ASR trên test set.
+- Trang **Label Flipping** so sánh đầu ra giữa Baseline và checkpoint Label Flipping trên cùng ảnh; quá trình lật nhãn xảy ra trên dữ liệu train, không phải thao tác biến đổi ảnh ở inference.
 
 ## Dữ liệu và kết quả trên Google Drive
 
@@ -116,7 +114,7 @@ Các cấu hình dataset, baseline, attack và Activation Clustering nằm trong
 
 ```text
 configs/       Cấu hình dataset, mô hình, attack và defense
-demo/          Ứng dụng Streamlit, phân tích và inference
+demo/          Ứng dụng Streamlit demo inference (Baseline, Backdoor, Label Flipping)
 docs/          Tài liệu kỹ thuật cho một số pipeline
 experiments/   Entry point thí nghiệm và script Activation Clustering
 notebooks/     Notebook thực nghiệm và phân tích

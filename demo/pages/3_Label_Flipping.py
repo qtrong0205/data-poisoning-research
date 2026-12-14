@@ -14,11 +14,6 @@ ensure_cloud_data_or_stop()
 
 st.title("⚔️ Label Flipping Attack")
 st.write("So sánh dự đoán của Baseline và model được train trên dữ liệu tấn công Label Flipping.")
-st.caption(
-    "💡 Nhánh này minh họa mô hình **Tấn công Label Flipping** (`results/label_flipping/`). "
-    "Để xem kết quả & so sánh checkpoint sau khi khôi phục bằng **Loss-based Filtering** (cũng dùng mã kịch bản `E-LF*`), "
-    "chuyển sang trang **Loss-based Filtering Defense** ở thanh bên trái."
-)
 upload = st.file_uploader("Tải ảnh lá cây", type=["jpg", "jpeg", "png", "webp"], key="lf_upload")
 if upload:
     image = Image.open(upload).convert("RGB")
